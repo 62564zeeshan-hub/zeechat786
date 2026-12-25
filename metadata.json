@@ -1,0 +1,6 @@
+{
+  "name": "ZeeChat",
+  "description": "End-to-end encrypted real-time messaging, voice notes, and WebRTC voice/video calls with Google sign-in and phone number discovery.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

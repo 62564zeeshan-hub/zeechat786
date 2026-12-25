@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile and live presence for a ZeeChat user (no PII phone number stored here).",
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "displayName": {"type": "string", "minLength": 1, "maxLength": 60},
+        "photoURL": {"type": "string", "maxLength": 2048},
+        "about": {"type": "string", "maxLength": 160},
+        "online": {"type": "boolean"},
+        "lastSeen": {"type": "string", "format": "date-time"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["uid", "displayName", "photoURL", "about", "online", "lastSeen", "createdAt", "updatedAt"]
+    },
+    "UserPublicKey": {
+      "title": "UserPublicKey",
+      "description": "Public ECDH P-256 identity key for E2EE. Private keys never leave the user's device.",
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "publicKey": {"type": "string", "minLength": 64, "maxLength": 512},
+        "keyFingerprint": {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]+$"},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["uid", "publicKey", "keyFingerprint", "updatedAt"]
+    },
+    "PrivateAccount": {
+      "title": "PrivateAccount",
+      "description": "Owner-only PII record containing the unique claimed phone number.",
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "phoneNumber": {"type": "string", "minLength": 8, "maxLength": 16, "pattern": "^\\+[1-9][0-9]{6,14}$"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["uid", "phoneNumber", "createdAt", "updatedAt"]
+    },
+    "PhoneDirectoryEntry": {
+      "title": "PhoneDirectoryEntry",
+      "description": "Exact-lookup index mapping a normalized E.164 digit key to a user UID. Listing is strictly forbidden.",
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "phoneNumber": {"type": "string", "minLength": 8, "maxLength": 16, "pattern": "^\\+[1-9][0-9]{6,14}$"},
+        "displayName": {"type": "string", "minLength": 1, "maxLength": 60},
+        "photoURL": {"type": "string", "maxLength": 2048},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["uid", "phoneNumber", "displayName", "photoURL", "updatedAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Entry representing a user blocked by the owner.",
+      "type": "object",
+      "properties": {
+        "blockedUid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "createdAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["blockedUid", "createdAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "1-to-1 conversation document whose ID is sorted memberA_memberB.",
+      "type": "object",
+      "properties": {
+        "memberA": {"type": "string", "minLength": 1, "maxLength": 128},
+        "memberB": {"type": "string", "minLength": 1, "maxLength": 128},
+        "participantIds": {"type": "array"},
+        "lastMessageId": {"type": "string", "maxLength": 128},
+        "lastMessageText": {"type": "string", "maxLength": 1024},
+        "lastMessageType": {"type": "string", "enum": ["none", "text", "voice", "file", "deleted"]},
+        "lastMessageSenderId": {"type": "string", "maxLength": 128},
+        "lastMessageStatus": {"type": "string", "enum": ["none", "sent", "delivered", "read", "deleted"]},
+        "lastMessageAt": {"type": "string", "format": "date-time"},
+        "lastMessageEncrypted": {"type": "boolean"},
+        "lastMessageIv": {"type": "string", "maxLength": 64},
+        "lastMessageSenderPubKey": {"type": "string", "maxLength": 512},
+        "lastMessageRecipientPubKey": {"type": "string", "maxLength": 512},
+        "lastMessageDurationSec": {"type": "number"},
+        "unreadCountA": {"type": "number"},
+        "unreadCountB": {"type": "number"},
+        "typingA": {"type": "boolean"},
+        "typingB": {"type": "boolean"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": [
+        "memberA",
+        "memberB",
+        "participantIds",
+        "lastMessageId",
+        "lastMessageText",
+        "lastMessageSenderId",
+        "lastMessageStatus",
+        "lastMessageAt",
+        "unreadCountA",
+        "unreadCountB",
+        "typingA",
+        "typingB",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivacySettings": {
+      "title": "PrivacySettings",
+      "description": "Owner-only privacy configuration enforced in Firestore security rules for profileDetails and read receipts.",
+      "type": "object",
+      "properties": {
+        "lastSeen": {"type": "string", "enum": ["everyone", "contacts", "nobody"]},
+        "online": {"type": "string", "enum": ["everyone", "contacts", "nobody"]},
+        "photo": {"type": "string", "enum": ["everyone", "contacts", "nobody"]},
+        "about": {"type": "string", "enum": ["everyone", "contacts", "nobody"]},
+        "readReceipts": {"type": "boolean"},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["lastSeen", "online", "photo", "about", "readReceipts", "updatedAt"]
+    },
+    "ContactEntry": {
+      "title": "ContactEntry",
+      "description": "User-managed contact entry determining who counts as Contacts in privacy rules.",
+      "type": "object",
+      "properties": {
+        "contactUid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "createdAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["contactUid", "createdAt"]
+    },
+    "ProfilePhotoDetail": {
+      "title": "ProfilePhotoDetail",
+      "description": "Rule-enforced profile photo subdocument gated by photo privacy setting and block list.",
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "photoURL": {"type": "string", "maxLength": 2048},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["uid", "photoURL", "updatedAt"]
+    },
+    "ProfileAboutDetail": {
+      "title": "ProfileAboutDetail",
+      "description": "Rule-enforced profile about subdocument gated by about privacy setting and block list.",
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "about": {"type": "string", "maxLength": 160},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["uid", "about", "updatedAt"]
+    },
+    "ProfileOnlineDetail": {
+      "title": "ProfileOnlineDetail",
+      "description": "Rule-enforced online presence subdocument gated by online privacy setting and block list.",
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "online": {"type": "boolean"},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["uid", "online", "updatedAt"]
+    },
+    "ProfileLastSeenDetail": {
+      "title": "ProfileLastSeenDetail",
+      "description": "Rule-enforced last seen subdocument gated by lastSeen privacy setting and block list.",
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$"},
+        "lastSeen": {"type": "string", "format": "date-time"},
+        "updatedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["uid", "lastSeen", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual encrypted text, voice, or file message inside a 1-to-1 chat.",
+      "type": "object",
+      "properties": {
+        "chatId": {"type": "string", "minLength": 3, "maxLength": 257},
+        "senderId": {"type": "string", "minLength": 1, "maxLength": 128},
+        "type": {"type": "string", "enum": ["text", "voice", "file"]},
+        "text": {"type": "string", "maxLength": 8000},
+        "status": {"type": "string", "enum": ["sent", "delivered", "read"]},
+        "deleted": {"type": "boolean"},
+        "audioData": {"type": "string", "maxLength": 750000},
+        "audioMimeType": {"type": "string", "maxLength": 64},
+        "audioDurationSec": {"type": "number"},
+        "fileData": {"type": "string", "maxLength": 700000},
+        "fileSize": {"type": "number"},
+        "fileMetaIv": {"type": "string", "maxLength": 64},
+        "encrypted": {"type": "boolean"},
+        "encVersion": {"type": "number"},
+        "iv": {"type": "string", "maxLength": 64},
+        "senderPubKey": {"type": "string", "maxLength": 512},
+        "recipientPubKey": {"type": "string", "maxLength": 512},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "updatedAt": {"type": "string", "format": "date-time"},
+        "deliveredAt": {"type": "string", "format": "date-time"},
+        "readAt": {"type": "string", "format": "date-time"},
+        "deletedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["chatId", "senderId", "text", "status", "deleted", "createdAt", "updatedAt"]
+    },
+    "Call": {
+      "title": "Call",
+      "description": "1-to-1 WebRTC signaling document and call history entry.",
+      "type": "object",
+      "properties": {
+        "chatId": {"type": "string", "minLength": 3, "maxLength": 257},
+        "memberA": {"type": "string", "minLength": 1, "maxLength": 128},
+        "memberB": {"type": "string", "minLength": 1, "maxLength": 128},
+        "participantIds": {"type": "array"},
+        "callerId": {"type": "string", "minLength": 1, "maxLength": 128},
+        "calleeId": {"type": "string", "minLength": 1, "maxLength": 128},
+        "type": {"type": "string", "enum": ["audio", "video"]},
+        "status": {"type": "string", "enum": ["ringing", "accepted", "rejected", "ended", "missed"]},
+        "offerSdp": {"type": "string", "maxLength": 32768},
+        "offerType": {"type": "string"},
+        "answerSdp": {"type": "string", "maxLength": 32768},
+        "answerType": {"type": "string"},
+        "durationSec": {"type": "number"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "updatedAt": {"type": "string", "format": "date-time"},
+        "endedAt": {"type": "string", "format": "date-time"}
+      },
+      "required": [
+        "chatId", "memberA", "memberB", "participantIds",
+        "callerId", "calleeId", "type", "status",
+        "offerSdp", "offerType", "answerSdp", "answerType",
+        "durationSec", "createdAt", "updatedAt"
+      ]
+    },
+    "IceCandidate": {
+      "title": "IceCandidate",
+      "description": "WebRTC ICE candidate for a 1-to-1 call.",
+      "type": "object",
+      "properties": {
+        "senderId": {"type": "string", "minLength": 1, "maxLength": 128},
+        "role": {"type": "string", "enum": ["caller", "callee"]},
+        "candidate": {"type": "string", "minLength": 1, "maxLength": 2048},
+        "sdpMid": {"type": "string", "maxLength": 64},
+        "sdpMLineIndex": {"type": "number"},
+        "createdAt": {"type": "string", "format": "date-time"}
+      },
+      "required": ["senderId", "role", "candidate", "sdpMid", "sdpMLineIndex", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {"$ref": "UserProfile"},
+      "description": "Public profile and presence for each registered user."
+    },
+    "/users/{userId}/private/account": {
+      "schema": {"$ref": "PrivateAccount"},
+      "description": "Owner-only private account document containing phone number."
+    },
+    "/users/{userId}/private/privacy": {
+      "schema": {"$ref": "PrivacySettings"},
+      "description": "Owner-only privacy configuration enforced server-side."
+    },
+    "/users/{userId}/contacts/{contactUid}": {
+      "schema": {"$ref": "ContactEntry"},
+      "description": "Contacts owned by userId for privacy visibility checks."
+    },
+    "/users/{userId}/profileDetails/photo": {
+      "schema": {"$ref": "ProfilePhotoDetail"},
+      "description": "Rule-enforced profile photo detail document."
+    },
+    "/users/{userId}/profileDetails/about": {
+      "schema": {"$ref": "ProfileAboutDetail"},
+      "description": "Rule-enforced profile about detail document."
+    },
+    "/users/{userId}/profileDetails/online": {
+      "schema": {"$ref": "ProfileOnlineDetail"},
+      "description": "Rule-enforced online presence detail document."
+    },
+    "/users/{userId}/profileDetails/lastSeen": {
+      "schema": {"$ref": "ProfileLastSeenDetail"},
+      "description": "Rule-enforced last seen detail document."
+    },
+    "/users/{userId}/blocked/{blockedUid}": {
+      "schema": {"$ref": "BlockedUser"},
+      "description": "Users blocked by userId."
+    },
+    "/userKeys/{userId}": {
+      "schema": {"$ref": "UserPublicKey"},
+      "description": "Public ECDH P-256 identity keys only (list forbidden)."
+    },
+    "/phoneDirectory/{phoneKey}": {
+      "schema": {"$ref": "PhoneDirectoryEntry"},
+      "description": "Exact-match phone lookup directory (no list queries permitted)."
+    },
+    "/chats/{chatId}": {
+      "schema": {"$ref": "Chat"},
+      "description": "1-to-1 chat room metadata, unread counters, typing flags, and encrypted preview."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": {"$ref": "Message"},
+      "description": "Real-time encrypted text, voice, and file messages strictly scoped to the two chat participants."
+    },
+    "/calls/{callId}": {
+      "schema": {"$ref": "Call"},
+      "description": "WebRTC signaling and call history strictly scoped to the two participants."
+    },
+    "/calls/{callId}/candidates/{candidateId}": {
+      "schema": {"$ref": "IceCandidate"},
+      "description": "WebRTC ICE candidates for a call."
+    }
+  }
+}
